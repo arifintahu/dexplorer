@@ -24,6 +24,9 @@
     <a href="https://github.com/arifintahu/dexplorer/deployments/activity_log">
       <img src="https://vercelbadge.vercel.app/api/arifintahu/dexplorer" alt="Vercel Deploy" />
     </a>
+    <a href="https://github.com/arifintahu/dexplorer/pkgs/container/dexplorer">
+      <img src="https://img.shields.io/github/v/release/arifintahu/dexplorer?logo=docker&logoColor=white&label=docker&color=2496ED" alt="Docker Image" />
+    </a>
     <a href="https://github.com/arifintahu/dexplorer/graphs/contributors">
       <img src="https://img.shields.io/github/contributors/arifintahu/dexplorer" alt="Contributors" />
     </a>
