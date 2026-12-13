@@ -1,0 +1,31 @@
+# Dexplorer next to a local Cosmos SDK chain (simapp).
+# The RPC address is called from your browser, so it must be reachable from
+# the host (localhost), not the compose service name.
+services:
+  chain:
+    image: ghcr.io/cosmos/simapp:v0.50
+    entrypoint: ['sh', '/local-chain.sh']
+    environment:
+      CHAIN_ID: local-1
+    volumes:
+      - ./local-chain.sh:/local-chain.sh:ro
+    ports:
+      - '26657:26657' # CometBFT RPC + websocket
+    healthcheck:
+      test: ['CMD', 'simd', 'status', '--node', 'tcp://localhost:26657']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  dexplorer:
+    image: ghcr.io/arifintahu/dexplorer:latest
+    # Builds from this repo when the image cannot be pulled.
+    build: ..
+    ports:
+      - '4100:80'
+    environment:
+      DEXPLORER_RPC_ADDRESS: http://localhost:26657
+      DEXPLORER_CHAIN_NAME: Local Chain
+    depends_on:
+      chain:
+        condition: service_healthy
