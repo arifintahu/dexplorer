@@ -45,6 +45,7 @@
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Docker & Local Chains](#docker--local-chains)
 - [Usage](#usage)
 - [Project Structure](#project-structure)
 - [Contributing](#contributing)
@@ -222,6 +223,81 @@ When these variables are set:
 2. The connection screen will be skipped.
 3. The "Connect" and "Disconnect" buttons in the navigation bar will be hidden.
 4. The `CHAIN_NAME` (if provided) will be displayed in the navigation bar.
+5. The endpoint is locked: the RPC switcher cannot be opened and `/connect` redirects to the dashboard.
+
+`RPC_ADDRESS` / `CHAIN_NAME` are read at build time. The Docker image sets bypass mode at container
+start instead (see below); when both are present, the Docker values win.
+
+## 🐳 Docker & Local Chains
+
+Developing a Cosmos SDK chain? Run Dexplorer as one more service next to your local node. The image
+is [nginx](https://nginx.org) serving the static build; at start it writes `/config.js` from
+environment variables and the app connects in bypass mode.
+
+### Quick start
+
+Run Dexplorer next to a single-validator [simapp](https://github.com/cosmos/cosmos-sdk/tree/main/simapp)
+chain with the example compose file:
+
+```sh
+docker compose -f examples/docker-compose.yml up -d
+```
+
+Open [http://localhost:4100](http://localhost:4100). To use your own chain, replace the `chain`
+service with your node and keep the `dexplorer` service:
+
+```yaml
+services:
+  dexplorer:
+    image: ghcr.io/arifintahu/dexplorer:latest
+    ports:
+      - '4100:80'
+    environment:
+      DEXPLORER_RPC_ADDRESS: http://localhost:26657
+      DEXPLORER_CHAIN_NAME: My Local Chain
+```
+
+Or with `docker run`:
+
+```sh
+docker run --rm -p 4100:80 \
+  -e DEXPLORER_RPC_ADDRESS=http://localhost:26657 \
+  -e DEXPLORER_CHAIN_NAME="My Local Chain" \
+  ghcr.io/arifintahu/dexplorer:latest
+```
+
+### Variables
+
+| Variable                | Required | Description                                                         |
+| ----------------------- | -------- | ------------------------------------------------------------------- |
+| `DEXPLORER_RPC_ADDRESS` | yes      | CometBFT RPC URL (`http(s)://` or `ws(s)://`). Enables bypass mode. |
+| `DEXPLORER_CHAIN_NAME`  | no       | Name shown in the navigation bar.                                   |
+
+Without `DEXPLORER_RPC_ADDRESS`, the image serves the normal connect screen. An invalid value is
+logged and treated as unset. The config is regenerated on every start, so change a variable and
+restart the container to point it elsewhere.
+
+### Node requirements
+
+- **Reachable from the browser.** The RPC is called by your browser, not the container, so use an
+  address the host can reach (`http://localhost:26657`), not the compose service name.
+- **Listen on all interfaces** inside a container: `laddr = "tcp://0.0.0.0:26657"` in `config.toml`.
+- **CORS** for the peer count (an HTTP call): `cors_allowed_origins = ["*"]` in `config.toml`. Everything
+  else goes over the websocket and works without it.
+
+[`examples/local-chain.sh`](examples/local-chain.sh) shows these settings for `simd`.
+
+<details>
+<summary><strong>Build the image yourself</strong></summary>
+
+```sh
+docker build -t dexplorer:dev .
+docker run --rm -p 4100:80 -e DEXPLORER_RPC_ADDRESS=http://localhost:26657 dexplorer:dev
+```
+
+The image builds without `RPC_ADDRESS` baked in, so a local `.env` never leaks into it.
+
+</details>
 
 ## 📖 Usage
 

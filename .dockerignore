@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.github
+.husky
+.claude
+.agents
+docs
+reference-extracted
+reference.zip
+.env
+.env.*
+!.env.example

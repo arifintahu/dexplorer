@@ -437,6 +437,9 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ onMenuClick }) => {
               }}
               className="flex min-h-10 items-center gap-2 rounded-[14px] border px-3 py-2.5 text-sm font-semibold sm:px-4"
               disabled={isBypassMode}
+              title={
+                isBypassMode ? `Locked to ${config.rpcAddress}` : undefined
+              }
               style={{
                 borderColor: connectState
                   ? `${colors.status.success}88`
